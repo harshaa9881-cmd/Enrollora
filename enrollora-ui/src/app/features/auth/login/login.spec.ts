@@ -1,6 +1,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { of, throwError } from 'rxjs';
 
 import { Login } from './login';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -66,5 +67,84 @@ describe('Login', () => {
     expect(component.errorMessage).toBe('');
 
   });
+
+// Test 3: Admin login
+it('should navigate to admin dashboard after admin login', () => {
+
+  authServiceMock.login.mockReturnValue(
+    of({
+      token: 'admin-token',
+      role: 'Administrator',
+      name: 'Admin',
+      email: 'admin@test.com',
+      expiresAt: ''
+    })
+  );
+
+  component.onLogin();
+
+  expect(routerMock.navigate).toHaveBeenCalledWith([
+    '/admin/dashboard'
+  ]);
+
+});
+
+// Test 4: Student login
+it('should navigate to student dashboard after student login', () => {
+
+  authServiceMock.login.mockReturnValue(
+    of({
+      token: 'student-token',
+      role: 'Student',
+      name: 'Student',
+      email: 'student@test.com',
+      expiresAt: ''
+    })
+  );
+
+  component.onLogin();
+
+  expect(routerMock.navigate).toHaveBeenCalledWith([
+    '/student/dashboard'
+  ]);
+
+});
+
+// Test 5: API error
+it('should display server error message', () => {
+
+  authServiceMock.login.mockReturnValue(
+    throwError(() => ({
+      error: {
+        detail: 'Invalid email or password'
+      }
+    }))
+  );
+
+  component.onLogin();
+
+  expect(component.errorMessage).toBe(
+    'Invalid email or password'
+  );
+
+});
+
+// Test 6: Generic error
+it('should display fallback error message', () => {
+
+  authServiceMock.login.mockReturnValue(
+    throwError(() => ({
+      error: {}
+    }))
+  );
+
+  component.onLogin();
+
+  expect(component.errorMessage).toBe(
+    'Something went wrong. Please try again.'
+  );
+
+});
+
 
 });
