@@ -2,7 +2,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { of, throwError } from 'rxjs';
-
+import { Subject } from 'rxjs';
 import { Login } from './login';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Router } from '@angular/router';
@@ -143,6 +143,42 @@ it('should display fallback error message', () => {
   expect(component.errorMessage).toBe(
     'Something went wrong. Please try again.'
   );
+
+});
+
+// Test 7: Loading state
+it('should set loading to true while login request is pending', () => {
+
+  const loginSubject = new Subject<any>();
+
+  authServiceMock.login.mockReturnValue(loginSubject);
+
+  component.onLogin();
+
+  expect(component.isLoading).toBe(true);
+
+});
+
+// Test 8: Successful response
+it('should set loading to false after successful login', () => {
+
+  const loginSubject = new Subject<any>();
+
+  authServiceMock.login.mockReturnValue(loginSubject);
+
+  component.onLogin();
+
+  expect(component.isLoading).toBe(true);
+
+  loginSubject.next({
+    token: 'student-token',
+    role: 'Student',
+    name: 'Student',
+    email: 'student@test.com',
+    expiresAt: ''
+  });
+
+  expect(component.isLoading).toBe(false);
 
 });
 
