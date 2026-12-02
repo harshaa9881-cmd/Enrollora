@@ -20,7 +20,25 @@ describe('Login', () => {
   const routerMock = {
     navigate: vi.fn()
   };
+  async function enterValidForm() {
+    const emailInput = fixture.nativeElement.querySelector(
+      'input[name="email"]'
+    ) as HTMLInputElement;
 
+    const passwordInput = fixture.nativeElement.querySelector(
+      'input[name="password"]'
+    ) as HTMLInputElement;
+
+    emailInput.value = 'student@test.com';
+    emailInput.dispatchEvent(new Event('input'));
+
+    passwordInput.value = 'Password123';
+    passwordInput.dispatchEvent(new Event('input'));
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
   beforeEach(async () => {
 
     vi.clearAllMocks();
@@ -44,6 +62,8 @@ describe('Login', () => {
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
 
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   });
 
@@ -179,6 +199,75 @@ it('should set loading to false after successful login', () => {
   });
 
   expect(component.isLoading).toBe(false);
+
+});
+
+// Test 9: Login button rendering
+it('should display Login button', () => {
+
+  const button: HTMLButtonElement =
+    fixture.nativeElement.querySelector('button');
+
+  expect(button.textContent).toContain('Login');
+
+});
+
+// Test 10: Empty form
+it('should disable login button when form is empty', () => {
+
+  const button: HTMLButtonElement =
+    fixture.nativeElement.querySelector('button');
+
+  expect(button.disabled).toBe(true);
+
+});
+
+// Test 11: Valid form
+it('should enable login button when form is valid', async () => {
+
+  await enterValidForm();
+
+  const button: HTMLButtonElement =
+    fixture.nativeElement.querySelector('button');
+
+  expect(button.disabled).toBe(false);
+
+});
+
+// Test 12: Button click
+it('should call onLogin when login button is clicked', async () => {
+
+  await enterValidForm();
+
+  const onLoginSpy = vi.spyOn(component, 'onLogin');
+
+  const button: HTMLButtonElement =
+    fixture.nativeElement.querySelector('button');
+
+  button.click();
+
+  expect(onLoginSpy).toHaveBeenCalled();
+
+});
+
+// Test 13: Loading state
+it('should disable button and display Logging in while loading', async () => {
+
+  component.isLoading = true;
+
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+
+  const button: HTMLButtonElement =
+    fixture.nativeElement.querySelector('button');
+
+  console.log('isLoading:', component.isLoading);
+  console.log('Button HTML:', button.innerHTML);
+
+  expect(component.isLoading).toBe(true);
+  expect(button.disabled).toBe(true);
+  expect(button.textContent).toContain('Logging in...');
 
 });
 
